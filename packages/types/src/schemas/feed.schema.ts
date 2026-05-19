@@ -20,8 +20,8 @@ export const ReportSchema = z.object({
 
 export const FeedQuerySchema = z.object({
   filter: z.enum(['all', 'friends', 'community']).default('all'),
-  page: z.number().int().positive().default(1),
-  limit: z.number().int().positive().max(50).default(20),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(50).default(20),
 })
 
 export type CreatePostDto = z.infer<typeof CreatePostSchema>

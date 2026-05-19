@@ -7,6 +7,9 @@ export class Post extends Document {
   authorId!: string
 
   @Prop({ required: true })
+  authorUsername!: string
+
+  @Prop({ required: true })
   content!: string
 
   @Prop({ type: [String], default: [] })

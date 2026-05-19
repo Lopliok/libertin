@@ -12,7 +12,14 @@ import {
 import { FeedService } from './feed.service'
 import { CurrentUser, JwtPayload } from '@/common/decorators/current-user.decorator'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
-import { CreatePostSchema, FeedQuerySchema, type CreatePostDto, type FeedQuery } from '@libertin/types'
+import {
+  CreatePostSchema,
+  CreateCommentSchema,
+  FeedQuerySchema,
+  type CreatePostDto,
+  type CreateCommentDto,
+  type FeedQuery,
+} from '@libertin/types'
 
 @Controller('feed')
 export class FeedController {
@@ -50,5 +57,25 @@ export class FeedController {
   @HttpCode(HttpStatus.NO_CONTENT)
   deletePost(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.feedService.deletePost(id, user.sub)
+  }
+
+  @Get('posts/:id/comments')
+  getComments(@Param('id') id: string) {
+    return this.feedService.getComments(id)
+  }
+
+  @Post('posts/:id/comments')
+  addComment(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(CreateCommentSchema)) dto: CreateCommentDto,
+  ) {
+    return this.feedService.addComment(id, user.sub, dto)
+  }
+
+  @Delete('posts/:id/comments/:commentId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteComment(@CurrentUser() user: JwtPayload, @Param('commentId') commentId: string) {
+    return this.feedService.deleteComment(commentId, user.sub)
   }
 }
