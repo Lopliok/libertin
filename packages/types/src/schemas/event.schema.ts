@@ -51,8 +51,8 @@ export const EventsQuerySchema = z.object({
   lat: z.number().optional(),
   lng: z.number().optional(),
   radiusKm: z.number().positive().max(500).optional(),
-  page: z.number().int().positive().default(1),
-  limit: z.number().int().positive().max(50).default(20),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(50).default(20),
 })
 
 export type CreateEventDto = z.infer<typeof CreateEventSchema>
