@@ -11,7 +11,9 @@
       "Bash(docker --version)",
       "Bash(docker compose *)",
       "Bash(pnpm db:generate)",
-      "Bash(pnpm db:migrate)"
+      "Bash(pnpm db:migrate)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }

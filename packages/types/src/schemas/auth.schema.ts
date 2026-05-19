@@ -40,8 +40,13 @@ export const Enable2FASchema = z.object({
   totpCode: z.string().length(6),
 })
 
+export const VerifyEmailSchema = z.object({
+  token: z.string().min(1),
+})
+
 export type RegisterDto = z.infer<typeof RegisterSchema>
 export type LoginDto = z.infer<typeof LoginSchema>
 export type ForgotPasswordDto = z.infer<typeof ForgotPasswordSchema>
 export type ResetPasswordDto = z.infer<typeof ResetPasswordSchema>
 export type Enable2FADto = z.infer<typeof Enable2FASchema>
+export type VerifyEmailDto = z.infer<typeof VerifyEmailSchema>

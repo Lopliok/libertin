@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
   const router = useRouter()
-  const setAuth = useAuthStore((s) => s.setAuth)
+  const setUser = useAuthStore((s) => s.setUser)
 
   const {
     register,
@@ -20,12 +20,12 @@ export default function LoginPage() {
   } = useForm<LoginDto>({ resolver: zodResolver(LoginSchema) })
 
   async function onSubmit(data: LoginDto) {
-    const res = await api.post<{ accessToken: string }>('/auth/login', data)
+    const res = await api.post<{ user: { id: string; email: string; username: string; role: string } }>('/auth/login', data)
     if ('error' in res) {
-      setError('root', { message: 'Nesprávné přihlašovací údaje' })
+      setError('root', { message: res.error })
       return
     }
-    setAuth(res.accessToken)
+    setUser(res.user)
     router.push('/feed')
   }
 

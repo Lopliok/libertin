@@ -20,6 +20,18 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
+  # ── DB migrace (one-shot, spustí se před api) ─────────────────────
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/migrate/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://libertin:libertin@postgres:5432/libertin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   # ── NestJS API ───────────────────────────────────────────────────
   api:
     build:
@@ -39,6 +51,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   # ── PostgreSQL ────────────────────────────────────────────────────

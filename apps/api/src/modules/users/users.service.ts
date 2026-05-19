@@ -2,7 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { eq, and } from 'drizzle-orm'
 import * as crypto from 'crypto'
 import { DB, type Database } from '@/database/database.module'
-import { users, userProfiles, userInterests, blocks, follows } from '@libertin/db'
+import { users, userProfiles, userInterests, blocks, follows, refreshTokens } from '@libertin/db'
 import type { UpdateProfileDto } from '@libertin/types'
 
 @Injectable()
@@ -66,15 +66,32 @@ export class UsersService {
       .where(eq(users.id, userId))
   }
 
+  async setEmailVerifyToken(userId: string, token: string) {
+    await this.db.update(users).set({ emailVerifyToken: token }).where(eq(users.id, userId))
+  }
+
+  async verifyEmail(token: string) {
+    const user = await this.db.query.users.findFirst({
+      where: eq(users.emailVerifyToken, token),
+    })
+    if (!user) return null
+    await this.db
+      .update(users)
+      .set({ status: 'active', isEmailVerified: true, emailVerifyToken: null, updatedAt: new Date() })
+      .where(eq(users.id, user.id))
+    return user
+  }
+
   async createPasswordResetToken(email: string) {
     const user = await this.findByEmail(email)
-    if (!user) return
+    if (!user) return null
     const token = crypto.randomBytes(32).toString('hex')
     const expiresAt = new Date(Date.now() + 3600_000)
     await this.db
       .update(users)
       .set({ passwordResetToken: token, passwordResetExpiresAt: expiresAt })
       .where(eq(users.id, user.id))
+    return token
   }
 
   async findByResetToken(token: string) {
@@ -92,8 +109,22 @@ export class UsersService {
       .where(eq(users.id, userId))
   }
 
+  async saveRefreshToken(userId: string, token: string, expiresAt: Date) {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    await this.db.insert(refreshTokens).values({ userId, tokenHash, expiresAt })
+  }
+
+  async findAndDeleteRefreshToken(token: string) {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    const [found] = await this.db
+      .delete(refreshTokens)
+      .where(eq(refreshTokens.tokenHash, tokenHash))
+      .returning()
+    return found ?? null
+  }
+
   async revokeAllRefreshTokens(userId: string) {
-    // handled via short-lived JWT — no DB action needed for access tokens
+    await this.db.delete(refreshTokens).where(eq(refreshTokens.userId, userId))
   }
 
   async blockUser(blockerId: string, blockedId: string) {

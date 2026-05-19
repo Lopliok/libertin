@@ -1,4 +1,5 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Get, UseGuards } from '@nestjs/common'
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, Query, Res, Req } from '@nestjs/common'
+import { FastifyReply, FastifyRequest } from 'fastify'
 import { AuthService } from './auth.service'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { Public } from '@/common/decorators/public.decorator'
@@ -16,6 +17,14 @@ import {
   type Enable2FADto,
 } from '@libertin/types'
 
+const COOKIE_OPTS = {
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  secure: process.env['NODE_ENV'] === 'production',
+  path: '/',
+}
+
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -29,8 +38,32 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body(new ZodValidationPipe(LoginSchema)) dto: LoginDto) {
-    return this.authService.login(dto)
+  async login(
+    @Body(new ZodValidationPipe(LoginSchema)) dto: LoginDto,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ) {
+    const result = await this.authService.login(dto)
+    if ('requires2FA' in result) return result
+    res.setCookie('access_token', result.accessToken, { ...COOKIE_OPTS, maxAge: 15 * 60 })
+    res.setCookie('refresh_token', result.refreshToken, { ...COOKIE_OPTS, maxAge: 7 * 24 * 3600 })
+    return { user: result.user }
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Req() req: FastifyRequest, @Res({ passthrough: true }) res: FastifyReply) {
+    const token = (req.cookies as Record<string, string>)['refresh_token']
+    const result = await this.authService.refresh(token ?? '')
+    res.setCookie('access_token', result.accessToken, { ...COOKIE_OPTS, maxAge: 15 * 60 })
+    res.setCookie('refresh_token', result.refreshToken, { ...COOKIE_OPTS, maxAge: 7 * 24 * 3600 })
+    return { user: result.user }
+  }
+
+  @Public()
+  @Get('verify-email')
+  verifyEmail(@Query('token') token: string) {
+    return this.authService.verifyEmail(token)
   }
 
   @Public()
@@ -69,8 +102,15 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  logout(@CurrentUser() user: JwtPayload) {
-    return this.authService.logout(user.sub)
+  async logout(
+    @CurrentUser() user: JwtPayload,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ) {
+    const refreshToken = (req.cookies as Record<string, string>)['refresh_token']
+    await this.authService.logout(user.sub, refreshToken)
+    res.clearCookie('access_token', { path: '/' })
+    res.clearCookie('refresh_token', { path: '/' })
   }
 
   @Get('me')

@@ -1,19 +1,20 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
-interface AuthState {
-  accessToken: string | null
-  setAuth: (token: string) => void
-  clearAuth: () => void
+interface AuthUser {
+  id: string
+  email: string
+  username: string
+  role: string
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      accessToken: null,
-      setAuth: (token) => set({ accessToken: token }),
-      clearAuth: () => set({ accessToken: null }),
-    }),
-    { name: 'libertin-auth' },
-  ),
-)
+interface AuthState {
+  user: AuthUser | null
+  setUser: (user: AuthUser) => void
+  clearUser: () => void
+}
+
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  setUser: (user) => set({ user }),
+  clearUser: () => set({ user: null }),
+}))

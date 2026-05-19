@@ -8,7 +8,9 @@ import type { JwtPayload } from '@/common/decorators/current-user.decorator'
 export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (req: any) => req?.cookies?.['refresh_token'] ?? null,
+      ]),
       ignoreExpiration: false,
       secretOrKey: config.get<string>('jwt.refreshSecret')!,
     })
