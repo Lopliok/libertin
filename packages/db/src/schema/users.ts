@@ -148,3 +148,20 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   following: many(follows, { relationName: 'follower' }),
   refreshTokens: many(refreshTokens),
 }))
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  user: one(users, { fields: [userProfiles.userId], references: [users.id] }),
+}))
+
+export const userInterestsRelations = relations(userInterests, ({ one }) => ({
+  user: one(users, { fields: [userInterests.userId], references: [users.id] }),
+}))
+
+export const followsRelations = relations(follows, ({ one }) => ({
+  follower: one(users, { fields: [follows.followerId], references: [users.id], relationName: 'follower' }),
+  following: one(users, { fields: [follows.followingId], references: [users.id], relationName: 'following' }),
+}))
+
+export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
+  user: one(users, { fields: [refreshTokens.userId], references: [users.id] }),
+}))
