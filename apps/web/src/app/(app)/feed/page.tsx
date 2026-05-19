@@ -5,12 +5,12 @@ import { api } from '@/lib/api'
 import { useAuthStore } from '@/lib/stores/auth.store'
 
 export default function FeedPage() {
-  const token = useAuthStore((s) => s.accessToken)
+  const user = useAuthStore((s) => s.user)
 
   const { data, isLoading } = useQuery({
     queryKey: ['feed'],
-    queryFn: () => api.get('/feed', token ?? ''),
-    enabled: !!token,
+    queryFn: () => api.get('/feed'),
+    enabled: !!user,
   })
 
   if (isLoading) {
