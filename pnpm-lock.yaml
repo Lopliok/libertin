@@ -148,6 +148,9 @@ importers:
       '@types/qrcode':
         specifier: ^1.5.5
         version: 1.5.6
+      ts-loader:
+        specifier: ^9.5.0
+        version: 9.5.7(typescript@5.9.3)(webpack@5.106.0(lightningcss@1.32.0))
       typescript:
         specifier: ^5.7.0
         version: 5.9.3
@@ -3357,6 +3360,13 @@ packages:
   ts-interface-checker@0.1.13:
     resolution: {integrity: sha512-Y/arvbn+rrz3JCKl9C4kVNfTfSm2/mEp5FSz5EsZSANGPSlQrpRI5M4PKF+mJnE52jOO90PnPSc3Ur3bTQw0gA==}
 
+  ts-loader@9.5.7:
+    resolution: {integrity: sha512-/ZNrKgA3K3PtpMYOC71EeMWIloGw3IYEa5/t1cyz2r5/PyUwTXGzYJvcD3kfUvmhlfpz1rhV8B2O6IVTQ0avsg==}
+    engines: {node: '>=12.0.0'}
+    peerDependencies:
+      typescript: '*'
+      webpack: ^5.0.0
+
   tsconfig-paths-webpack-plugin@4.2.0:
     resolution: {integrity: sha512-zbem3rfRS8BgeNK50Zz5SIQgXzLafiHjOwUAvk/38/o1jHn/V5QAgVUcz884or7WYcPaH3N2CIfUc2u0ul7UcA==}
     engines: {node: '>=10.13.0'}
@@ -6357,6 +6367,16 @@ snapshots:
       punycode: 2.3.1
 
   ts-interface-checker@0.1.13: {}
+
+  ts-loader@9.5.7(typescript@5.9.3)(webpack@5.106.0(lightningcss@1.32.0)):
+    dependencies:
+      chalk: 4.1.2
+      enhanced-resolve: 5.21.4
+      micromatch: 4.0.8
+      semver: 7.8.0
+      source-map: 0.7.4
+      typescript: 5.9.3
+      webpack: 5.106.0(lightningcss@1.32.0)
 
   tsconfig-paths-webpack-plugin@4.2.0:
     dependencies:
