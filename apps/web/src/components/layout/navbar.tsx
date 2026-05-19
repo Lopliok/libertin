@@ -1,10 +1,19 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/stores/auth.store'
+import { api } from '@/lib/api'
 
 export function Navbar() {
-  const { accessToken, clearAuth } = useAuthStore()
+  const { user, clearUser } = useAuthStore()
+  const router = useRouter()
+
+  async function handleLogout() {
+    await api.post('/auth/logout')
+    clearUser()
+    router.push('/login')
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
@@ -17,7 +26,7 @@ export function Navbar() {
           <Link href="/events" className="text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors">
             Akce
           </Link>
-          {accessToken && (
+          {user && (
             <>
               <Link href="/feed" className="text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors">
                 Feed
@@ -30,9 +39,9 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          {accessToken ? (
+          {user ? (
             <button
-              onClick={clearAuth}
+              onClick={handleLogout}
               className="text-sm text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors"
             >
               Odhlásit
