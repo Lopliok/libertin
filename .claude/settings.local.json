@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm --filter @libertin/api build)",
+      "Bash(pnpm --filter @libertin/web build)",
+      "Bash(pnpm rebuild *)",
+      "Bash(node -e \"console.log\\(process.arch, process.platform\\)\")",
+      "Bash(pnpm add *)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(pnpm db:generate)",
+      "Bash(pnpm db:migrate)"
+    ]
+  }
+}
