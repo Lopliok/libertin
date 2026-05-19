@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { api } from '@/lib/api'
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const params = useSearchParams()
   const router = useRouter()
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading')
@@ -34,5 +34,13 @@ export default function VerifyEmailPage() {
         <p className="text-red-400">Neplatný nebo expirovaný ověřovací odkaz.</p>
       )}
     </div>
+  )
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<p className="text-center text-muted">Načítám…</p>}>
+      <VerifyEmailContent />
+    </Suspense>
   )
 }
