@@ -14,7 +14,19 @@
       "Bash(pnpm db:migrate)",
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(docker-compose build *)",
+      "Bash(docker-compose up *)",
+      "Bash(docker-compose logs *)",
+      "Bash(docker-compose exec *)",
+      "Bash(curl *)",
+      "Bash(python3 -c \"import sys,json; msgs=json.load\\(sys.stdin\\)['items']; print\\(msgs[0]['Content']['Body'] if msgs else 'no messages'\\)\")",
+      "Bash(python3 -c \"import sys,json; posts=json.load\\(sys.stdin\\); print\\(f'{len\\(posts\\)} posts, first: {posts[0][\\\\\"content\\\\\"][:50] if posts else \\\\\"none\\\\\"}'\\)\")",
+      "Bash(New-Item *)",
+      "Bash(python3 -c \"import sys,json; e=json.load\\(sys.stdin\\); print\\(f'title: {e[\\\\\"title\\\\\"]}, attendees: {e[\\\\\"attendeesCount\\\\\"]}, organizer: {e[\\\\\"organizer\\\\\"][\\\\\"username\\\\\"]}'\\)\")",
+      "Bash(python3 -c \"import sys,json; e=json.load\\(sys.stdin\\); print\\(f'attendees: {len\\(e[\\\\\"attendees\\\\\"]\\)}, first status: {e[\\\\\"attendees\\\\\"][0][\\\\\"status\\\\\"] if e[\\\\\"attendees\\\\\"] else \\\\\"none\\\\\"}'\\)\")",
+      "Bash(python3 -c \"import sys,json; evs=json.load\\(sys.stdin\\); print\\(f'{len\\(evs\\)} events: {[e[\\\\\"title\\\\\"] for e in evs]}'\\)\")",
+      "Bash(python3 *)"
     ]
   }
 }

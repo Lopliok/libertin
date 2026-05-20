@@ -9,6 +9,15 @@ import type { UpdateProfileDto } from '@libertin/types'
 export class UsersService {
   constructor(@Inject(DB) private readonly db: Database) {}
 
+  async findBasicById(id: string): Promise<{ id: string; username: string } | null> {
+    const result = await this.db
+      .select({ id: users.id, username: users.username })
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1)
+    return result[0] ?? null
+  }
+
   findByEmail(email: string) {
     return this.db.query.users.findFirst({ where: eq(users.email, email) })
   }

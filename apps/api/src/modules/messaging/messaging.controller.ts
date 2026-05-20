@@ -1,12 +1,16 @@
 import { Controller, Get, Post, Patch, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common'
 import { MessagingService } from './messaging.service'
+import { MessagingGateway } from './messaging.gateway'
 import { CurrentUser, JwtPayload } from '@/common/decorators/current-user.decorator'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { SendMessageSchema, MessagesQuerySchema, type SendMessageDto, type MessagesQuery } from '@libertin/types'
 
 @Controller('messages')
 export class MessagingController {
-  constructor(private readonly messagingService: MessagingService) {}
+  constructor(
+    private readonly messagingService: MessagingService,
+    private readonly gateway: MessagingGateway,
+  ) {}
 
   @Get('inbox')
   getInbox(@CurrentUser() user: JwtPayload) {
@@ -22,11 +26,13 @@ export class MessagingController {
   }
 
   @Post()
-  sendMessage(
+  async sendMessage(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(SendMessageSchema)) dto: SendMessageDto,
   ) {
-    return this.messagingService.sendMessage(user.sub, dto)
+    const message = await this.messagingService.sendMessage(user.sub, dto)
+    this.gateway.emitToUser(dto.recipientId, 'new_message', message)
+    return message
   }
 
   @Patch(':id/read')

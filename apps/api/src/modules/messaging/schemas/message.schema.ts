@@ -10,6 +10,12 @@ export class Message extends Document {
   recipientId!: string
 
   @Prop({ required: true })
+  senderUsername!: string
+
+  @Prop({ required: true })
+  recipientUsername!: string
+
+  @Prop({ required: true })
   encryptedContent!: string
 
   @Prop()

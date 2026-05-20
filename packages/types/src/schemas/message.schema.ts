@@ -10,7 +10,7 @@ export const SendMessageSchema = z.object({
 export const MessagesQuerySchema = z.object({
   conversationWith: z.string().uuid(),
   before: z.string().datetime().optional(),
-  limit: z.number().int().positive().max(100).default(50),
+  limit: z.coerce.number().int().positive().max(100).default(50),
 })
 
 export type SendMessageDto = z.infer<typeof SendMessageSchema>
